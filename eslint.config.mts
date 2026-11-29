@@ -3,38 +3,39 @@ import tseslint from 'typescript-eslint';
 import obsidianmd from 'eslint-plugin-obsidianmd';
 import globals from 'globals';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import { defineConfig } from 'eslint/config';
 
-export default tseslint.config(
+export default defineConfig([
 	{
 		ignores: [
 			'**/.*/**',
-			'node_modules',
-			'dist',
+			'node_modules/**',
+			'dist/**',
+			'LICENSE',
+			'*.md',
+			'*.css',
 			'esbuild.config.mjs',
 			'eslint.config.mts',
 			'version-bump.mjs',
 			'versions.json',
 			'main.js',
 			'package.json',
+			'package-lock.json',
 			'tsconfig.json',
 		],
 	},
-	eslint.configs.recommended,
-	...tseslint.configs.strictTypeChecked,
 	...obsidianmd.configs.recommended,
-	eslintConfigPrettier,
 	{
+		files: ['**/*.ts', '**/*.mts', '**/*.cts', '**/*.tsx'],
+		extends: [eslint.configs.recommended, ...tseslint.configs.strictTypeChecked],
 		languageOptions: {
 			globals: {
 				...globals.browser,
 				...globals.node,
 			},
 			parserOptions: {
-				projectService: {
-					allowDefaultProject: ['eslint.config.mts', 'eslint.config.js', 'manifest.json'],
-				},
+				projectService: true,
 				tsconfigRootDir: import.meta.dirname,
-				extraFileExtensions: ['.json'],
 			},
 		},
 		rules: {
@@ -46,4 +47,5 @@ export default tseslint.config(
 			],
 		},
 	},
-);
+	eslintConfigPrettier,
+]);
